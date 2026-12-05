@@ -1,66 +1,28 @@
-
 # Udemy Live Japanese Caption Translator
 
-A Chrome extension that translates Udemy English video captions into Japanese in real time using Chrome's built-in Translator API.
+Udemy 강의에서 **영어 CC를 일본어 자막으로 바꿔 보여주는 Chrome 확장 프로그램**입니다. 일본어 번역이 준비될 때까지 영어 자막이 표시되며, 기능을 끄면 원래 영어 자막으로 돌아갑니다.
 
-## Features
+## 사용 환경
 
-- Real-time English-to-Japanese caption translation
-- Uses Chrome's on-device Translator API
-- No external translation API or API key required
-- Replaces English captions visually with Japanese captions
-- Preserves Udemy's original caption DOM
-- In-memory translation cache
-- Automatic caption change detection
-- Restores English captions when disabled
-- No transcript panel required
+데스크톱 Chrome 138 이상과 [Chrome 내장 번역 기능](https://developer.chrome.com/docs/ai/translator-api)을 지원하는 환경이 필요합니다. 처음 사용할 때는 Chrome이 번역 모델을 내려받을 수 있으므로 인터넷에 연결한 상태에서 시작하세요.
 
-## Requirements
+영어 CC가 제공되는 Udemy 영상이 필요합니다. 음성 인식으로 새 자막을 만들거나, 퀴즈를 번역하는 기능은 없습니다.
 
-- Chrome 138 or later (desktop)
-- A device supporting the Chrome Translator API
-- Udemy videos with English closed captions (CC)
+## 설치
 
-## Installation
+1. GitHub에서 **Code → Download ZIP**을 누르고 압축을 풉니다.
+2. 데스크톱 Chrome에서 `chrome://extensions`를 열고 **개발자 모드**를 켭니다.
+3. **압축해제된 확장 프로그램을 로드합니다**를 눌러 `manifest.json`이 있는 폴더를 선택합니다.
+4. 열어 둔 Udemy 탭이 있다면 새로고침합니다.
 
-1. Download or clone this repository.
-2. Open `chrome://extensions`.
-3. Enable Developer mode.
-4. Select "Load unpacked".
-5. Select the repository folder.
-6. Open a Udemy video and enable English CC.
-7. Click "日本語字幕 開始" on the video.
+## 사용법
 
-The translation model may be downloaded on first use.
+1. Udemy 영상의 **자막(CC)** 을 **영어**로 설정합니다.
+2. 영상의 **日本語字幕 開始**를 누릅니다.
+3. 번역이 준비되면 영어 자막 대신 일본어가 표시됩니다. 플레이어에서 기능을 끄면 영어 자막으로 돌아갑니다.
 
-## How It Works
+## 알아둘 점
 
-1. Detect the English caption DOM:
-   `[data-purpose="captions-cue-text"]`
-2. Translate caption text with Chrome Translator API.
-3. Cache completed translations in memory.
-4. Hide the original English text using CSS only when the Japanese translation is ready.
-5. Display Japanese text in a separate overlay.
-6. Restore English captions when translation is disabled.
-
-## Limitations
-
-- Currently supports English to Japanese only.
-- Requires existing Udemy English captions.
-- Initial translations may be delayed.
-- Some fullscreen player modes may not support the overlay.
-- Udemy DOM changes may require maintenance.
-
-## Notes
-
-- The overlay uses Japanese-capable fonts (Hiragino Sans, Yu Gothic, Meiryo, Noto Sans JP) before falling back to Arial.
-- Element ids, CSS classes, and the global guard key use a `ja` prefix, so this extension can be installed alongside the English-to-Korean version without conflicts.
-- Developer helpers are exposed as `window.udemyJaCaptionTranslator` (`start`, `stop`, `destroy`).
-
-## Privacy
-
-Translation is performed using the browser's on-device translation capability. The extension does not send captions to a separate translation service.
-
-## Version
-
-1.0.0 — Initial release.
+- Chrome 내장 모델이 번역하며, 확장 프로그램은 자막을 별도의 번역 서비스로 전송하지 않습니다. API 키나 별도 번역 계정도 필요하지 않습니다.
+- 첫 번역에는 지연이 있을 수 있습니다. 일부 전체 화면 모드에서는 일본어 자막이 표시되지 않을 수 있습니다.
+- Udemy 플레이어 구조가 바뀌면 자막을 인식하지 못할 수 있습니다. 화면에 여러 자막 확장이 겹치면 하나만 켜고 사용하세요.
