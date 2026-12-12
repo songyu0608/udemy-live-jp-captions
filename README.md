@@ -1,28 +1,24 @@
 # Udemy Live Japanese Caption Translator
 
-Udemy 강의에서 **영어 CC를 일본어 자막으로 바꿔 보여주는 Chrome 확장 프로그램**입니다. 일본어 번역이 준비될 때까지 영어 자막이 표시되며, 기능을 끄면 원래 영어 자막으로 돌아갑니다.
+> Translate existing English Udemy captions into Japanese as the video plays.
 
-## 사용 환경
+Udemy の英語 CC を視聴中に日本語へ切り替える Chrome 拡張機能です。日本語訳の準備ができるまでは英語字幕を表示し、機能をオフにすれば元に戻ります。
 
-데스크톱 Chrome 138 이상과 [Chrome 내장 번역 기능](https://developer.chrome.com/docs/ai/translator-api)을 지원하는 환경이 필요합니다. 처음 사용할 때는 Chrome이 번역 모델을 내려받을 수 있으므로 인터넷에 연결한 상태에서 시작하세요.
+## 実装のポイント
 
-영어 CC가 제공되는 Udemy 영상이 필요합니다. 음성 인식으로 새 자막을 만들거나, 퀴즈를 번역하는 기능은 없습니다.
+字幕の切り替えと翻訳の完了は同時とは限りません。すでに終了した字幕の訳が後から届いても、現在の字幕として表示しないようにしています。Chrome の内蔵モデルで処理し、別途翻訳アカウントや API キーは不要です。
 
-## 설치
+## インストール
 
-1. GitHub에서 **Code → Download ZIP**을 누르고 압축을 풉니다.
-2. 데스크톱 Chrome에서 `chrome://extensions`를 열고 **개발자 모드**를 켭니다.
-3. **압축해제된 확장 프로그램을 로드합니다**를 눌러 `manifest.json`이 있는 폴더를 선택합니다.
-4. 열어 둔 Udemy 탭이 있다면 새로고침합니다.
+デスクトップ版 Chrome 138 以降のうち、[Translator API](https://developer.chrome.com/docs/ai/translator-api) が使える環境が必要です。初回は翻訳モデルの取得にインターネット接続が必要な場合があります。
 
-## 사용법
+1. **Code → Download ZIP** で取得・展開します。
+2. `chrome://extensions` でデベロッパー モードを有効にします。
+3. パッケージ化されていない拡張機能の読み込みから、`manifest.json` のあるフォルダーを選び、Udemy タブを再読み込みします。
 
-1. Udemy 영상의 **자막(CC)** 을 **영어**로 설정합니다.
-2. 영상의 **日本語字幕 開始**를 누릅니다.
-3. 번역이 준비되면 영어 자막 대신 일본어가 표시됩니다. 플레이어에서 기능을 끄면 영어 자막으로 돌아갑니다.
+字幕（CC）を英語に設定し、プレーヤーの **「日本語字幕 開始」** を押します。初回は翻訳の準備に時間がかかることがあります。英語 CC がない動画、音声からの字幕生成、クイズ翻訳は対象外です。一部の全画面モードでは表示できない場合があります。
 
-## 알아둘 점
+## 関連ツール
 
-- Chrome 내장 모델이 번역하며, 확장 프로그램은 자막을 별도의 번역 서비스로 전송하지 않습니다. API 키나 별도 번역 계정도 필요하지 않습니다.
-- 첫 번역에는 지연이 있을 수 있습니다. 일부 전체 화면 모드에서는 일본어 자막이 표시되지 않을 수 있습니다.
-- Udemy 플레이어 구조가 바뀌면 자막을 인식하지 못할 수 있습니다. 화면에 여러 자막 확장이 겹치면 하나만 켜고 사용하세요.
+- [Quiz Translator (JA)](https://github.com/songyu0608/udemy-quiz-translator-ja)：クイズを日本語で表示
+- [Dual Subtitles](https://github.com/songyu0608/udemy-dual-subtitles)：英語字幕と韓国語訳を同時に表示
