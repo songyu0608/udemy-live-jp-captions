@@ -1,5 +1,6 @@
 {
   "manifest_version": 3,
+  "minimum_chrome_version": "138",
   "name": "Udemy Live Japanese Caption Translator",
   "version": "1.0.0",
   "description": "Translate Udemy English captions into Japanese using Chrome's on-device Translator API.",

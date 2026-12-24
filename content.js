@@ -25,13 +25,14 @@
     "udemy-ja-caption-hide-source";
 
   const cache = new Map();
-  const failed = new Set();
+  const RETRY_DELAY_MS = 1000;
 
   let translator = null;
   let active = false;
   let preparing = false;
   let translating = false;
   let desired = "";
+  let retryAt = 0;
   let removed = false;
 
   // ==================================================
@@ -94,8 +95,6 @@
 
   overlay.id = "udemy-ja-caption-overlay";
   overlay.setAttribute("aria-live", "off");
-
-  document.body.append(button, overlay);
 
   // ==================================================
   // Video detection
@@ -191,83 +190,37 @@
   // Translation queue and cache
   // ==================================================
 
-  async function drain() {
-    if (
-      translating ||
-      !translator ||
-      !active ||
-      removed
-    ) return;
-
+  async function translateCue(source) {
+    const session = translator;
     translating = true;
 
-    let inFlight = "";
-
     try {
-      while (
-        active &&
-        !removed &&
-        desired &&
-        !cache.has(desired) &&
-        !failed.has(desired)
-      ) {
-        inFlight = desired;
+      const japanese = await session.translate(source);
+      if (translator !== session) return;
 
-        const japanese =
-          await translator.translate(inFlight);
-
-        if (!active || removed) break;
-
-        cache.set(inFlight, japanese);
-
-        // Limit in-memory cache size.
-        if (cache.size > 250) {
-          cache.delete(
-            cache.keys().next().value
-          );
-        }
-
-        // Ignore outdated translations.
-        if (desired === inFlight) {
-          setJapanese(inFlight, japanese);
-        }
+      if (!japanese.trim()) {
+        throw new Error("翻訳結果が空です。");
       }
 
-      if (
-        active &&
-        desired &&
-        cache.has(desired)
-      ) {
-        setJapanese(
-          desired,
-          cache.get(desired)
-        );
+      cache.set(source, japanese);
+      if (cache.size > 250) {
+        cache.delete(cache.keys().next().value);
       }
     } catch (error) {
-      console.error(
-        "[Udemy JA CC] 翻訳エラー",
-        error
-      );
+      if (translator !== session) return;
 
-      if (inFlight && active && !removed) {
-        failed.add(inFlight);
-      }
-
-      if (active && desired === inFlight) {
-        clearJapanese();
-      }
-    } finally {
-      translating = false;
-
-      if (
-        active &&
-        desired &&
-        !cache.has(desired) &&
-        !failed.has(desired)
-      ) {
-        void drain();
+      console.error("[Udemy JA CC] 翻訳エラー", error);
+      if (desired === source) {
+        // Retry once per continuous cue, using the existing poll timer.
+        retryAt = retryAt === 0
+          ? performance.now() + RETRY_DELAY_MS
+          : Infinity;
       }
     }
+
+    translating = false;
+    // The DOM may have changed between polls while translation was pending.
+    detectCaptions();
   }
 
   // ==================================================
@@ -281,19 +234,18 @@
       currentCaptions(getVideo())
     );
 
-    if (next === desired) return;
+    if (next !== desired) {
+      desired = next;
+      retryAt = 0;
+      clearJapanese();
+    }
 
-    desired = next;
-
-    // Keep English visible until translation finishes.
-    clearJapanese();
-
-    if (!next) return;
+    if (!next || overlay.textContent) return;
 
     if (cache.has(next)) {
       setJapanese(next, cache.get(next));
-    } else if (!failed.has(next)) {
-      void drain();
+    } else if (!translating && performance.now() >= retryAt) {
+      void translateCue(next);
     }
   }
 
@@ -496,7 +448,8 @@
     active = false;
     desired = "";
 
-    failed.clear();
+    translating = false;
+    retryAt = 0;
     clearJapanese();
 
     try {
@@ -593,5 +546,5 @@
     destroy
   };
 
-  positionUI();
+  moveToFullscreen();
 })();
