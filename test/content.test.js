@@ -119,6 +119,36 @@ test("retries one transient failure after a delay, keeping English until success
   assert.equal(p.hidden, true);
 });
 
+test("whitespace keeps English visible until the retry produces a translation", async () => {
+  const p = player(async () => p.calls.length === 1 ? " \t\n\u3000" : "こんにちは");
+  await p.toggle();
+  assert.equal(p.hidden, false);
+  assert.equal(p.overlay.style.display, "none");
+  await p.tick(900);
+  assert.equal(p.calls.length, 1);
+  await p.tick();
+  assert.deepEqual(p.calls, ["Hello", "Hello"]);
+  assert.equal(p.overlay.textContent, "こんにちは");
+  assert.equal(p.hidden, true);
+});
+
+test("blank translations exhaust one retry without poisoning the cache", async () => {
+  const p = player(async () => ["", " ", "こんにちは"][p.calls.length - 1]);
+  await p.toggle();
+  await p.tick(1050);
+  await p.tick(60000);
+  assert.equal(p.calls.length, 2);
+  assert.equal(p.hidden, false);
+  assert.equal(p.overlay.textContent, "");
+  p.cue.textContent = "";
+  await p.tick();
+  p.cue.textContent = "Hello";
+  await p.tick();
+  assert.equal(p.calls.length, 3);
+  assert.equal(p.overlay.textContent, "こんにちは");
+  assert.equal(p.hidden, true);
+});
+
 test("bounds repeated failures and gives a returning cue a new chance", async () => {
   const p = player(async () => { throw new Error("unavailable"); });
   await p.toggle();

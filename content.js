@@ -198,6 +198,10 @@
       const japanese = await session.translate(source);
       if (translator !== session) return;
 
+      if (!japanese.trim()) {
+        throw new Error("翻訳結果が空です。");
+      }
+
       cache.set(source, japanese);
       if (cache.size > 250) {
         cache.delete(cache.keys().next().value);
